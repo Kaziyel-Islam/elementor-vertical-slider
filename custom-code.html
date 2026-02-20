@@ -1,0 +1,104 @@
+<style>
+    .slide-box{
+        backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+    }
+    
+    
+    
+/* Slider Container */
+.sliding {
+    --change-duration: 0.75s; /* animation speed */
+    position: relative;
+    height: 320px;
+    overflow: hidden;
+}
+
+/* Each Slide */
+.sliding .slide-box {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    transform: translateY(-50%) scale(0.5);
+    opacity: 0;
+}
+
+/* Animation enabled */
+.anim .sliding .slide-box {
+    transition: all var(--change-duration) ease-in-out;
+}
+
+/* Current Slide */
+.sliding .slide-box.current {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+    z-index: 2;
+}
+
+/* Before Slide */
+.sliding .slide-box.before {
+    opacity: 0.4;
+    transform: translateY(-150%) scale(0.7);
+    z-index: 1;
+}
+
+/* After Slide */
+.sliding .slide-box.after {
+    opacity: 0.4;
+    transform: translateY(50%) scale(0.7);
+    z-index: 1;
+}
+
+    
+</style>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+var $ = jQuery,
+    intervalDuration = 1.5; // 🔥 CHANGE TIME HERE (seconds)
+
+$(document).ready(function(){
+
+    var slide = $('.sliding .slide-box'),
+        index = 0,
+        before, after,
+        slidePause = false;
+
+    function sliding(call = null){
+
+        if(!call){
+            if(slidePause) return;
+            $('body').addClass('anim');
+        }
+
+        before = index == 0 ? slide.length - 1 : index - 1;
+        after = index == slide.length - 1 ? 0 : index + 1;
+
+        slide.removeClass('current before after');
+
+        slide.eq(index).addClass('current');
+        slide.eq(before).addClass('before');
+        slide.eq(after).addClass('after');
+
+        index = (index + 1) % slide.length;
+    }
+
+    sliding('load');
+
+    setInterval(sliding, intervalDuration * 1000);
+
+    $('.sliding').on('mouseenter', function(){
+        slidePause = true;
+    });
+
+    $('.sliding').on('mouseleave', function(){
+        slidePause = false;
+    });
+
+});
+</script>
+
+
+
